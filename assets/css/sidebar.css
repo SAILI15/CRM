@@ -1,0 +1,173 @@
+/* sidebar.css — hamburger lives inside sidebar now */
+
+.sidebar {
+    width: 240px;
+    background: #0f1624;
+    color: #fff;
+    min-height: 100vh;
+    padding: 0;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    transition: width 0.25s ease;
+    position: relative;
+}
+
+.sidebar.collapsed {
+    width: 70px;
+}
+
+/* ── TOP ROW: logo + hamburger side by side ── */
+.sidebar-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 16px;
+    border-bottom: 1px solid #1e293b;
+}
+
+.sidebar h2 {
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    transition: opacity 0.2s ease;
+}
+
+.sidebar.collapsed h2 {
+    opacity: 0;
+    width: 0;
+}
+
+/* ── HAMBURGER BUTTON — inside sidebar, always clickable, never floats ── */
+.menu-toggle {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    border-radius: 6px;
+    background: #1e293b;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    transition: background 0.15s;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 10;
+}
+
+.menu-toggle:hover {
+    background: #2563eb;
+}
+
+/* When collapsed, center the hamburger since logo text is gone */
+.sidebar.collapsed .sidebar-top {
+    justify-content: center;
+    padding: 20px 8px;
+}
+
+/* ── NAV LIST ── */
+.sidebar ul {
+    list-style: none;
+    padding: 12px 10px;
+    margin: 0;
+}
+
+.sidebar ul li {
+    margin-bottom: 2px;
+}
+
+.sidebar ul li a {
+    color: #94a3b8;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    transition: background 0.15s, color 0.15s;
+    white-space: nowrap;
+}
+
+.sidebar ul li a:hover {
+    background: #1e293b;
+    color: #ffffff;
+}
+
+.sidebar ul li a.active {
+    background: #1e3a5f;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.sidebar ul li a i {
+    font-size: 15px;
+    width: 18px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.sidebar.collapsed ul li a span {
+    display: none;
+}
+
+.sidebar.collapsed ul li a {
+    justify-content: center;
+    padding: 10px;
+}
+
+/* ── MOBILE ── */
+@media (max-width: 768px) {
+    .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        z-index: 999;
+        width: 240px;
+        transform: translateX(-100%);
+        transition: transform 0.25s ease;
+        height: 100vh;
+    }
+
+    .sidebar.mobile-open {
+        transform: translateX(0);
+    }
+
+    .sidebar.collapsed {
+        width: 240px;
+    }
+
+    /* External trigger — shown only on mobile, since the in-sidebar
+       hamburger is inaccessible while the sidebar sits off-screen */
+    .mobile-menu-trigger {
+        display: flex;
+        position: fixed;
+        top: 16px;
+        left: 16px;
+        z-index: 998;
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        background: #0f1624;
+        color: #fff;
+        border: none;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        cursor: pointer;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+}
+
+@media (min-width: 769px) {
+    .mobile-menu-trigger {
+        display: none;
+    }
+}

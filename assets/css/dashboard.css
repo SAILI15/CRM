@@ -1,0 +1,70 @@
+/* GRID SYSTEM */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 2fr 2fr 1fr;
+  gap: 20px;
+  width: 100%;
+  min-width: 0;        /* FIX: container itself must allow shrinking */
+}
+
+/* FIX: grid children default to min-width:auto, refusing to shrink
+   below their content size — this pushes the 3rd column off-screen
+   when sidebar expands and steals horizontal space. min-width:0
+   lets them compress to fit instead of overflowing. */
+.dashboard-grid > * {
+  min-width: 0;
+}
+
+/* LARGE CHART BOX */
+.box.large {
+  min-height: 280px;
+}
+
+/* NORMAL BOX */
+.box {
+  background: var(--card);
+  padding: 20px;
+  border-radius: 10px;
+  min-height: 180px;
+  min-width: 0;         /* FIX: same overflow guard on the box itself */
+}
+
+/* ACTION BOX */
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.actions .btn {
+  width: 100%;
+}
+
+/* ALIGNMENT FIX */
+.cards {
+  margin-top: 10px;
+}
+
+/* RESPONSIVE — unchanged breakpoint, same behavior as before */
+@media (max-width: 1024px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* FIX: new breakpoint — when sidebar is expanded (240px) AND viewport
+   is in the 1025px–1300px range, the 3-column grid no longer has
+   enough room. Drop Quick Actions to a 2-column layout at this range
+   so nothing gets pushed off-screen. Triggers only in that narrow
+   band — does not affect layout above 1300px or below 1024px,
+   so no other page/breakpoint behavior changes. */
+@media (min-width: 1025px) and (max-width: 1300px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* Quick Actions box spans full width on its own row at this size */
+  .dashboard-grid > .box:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+}
