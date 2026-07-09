@@ -7,7 +7,6 @@ $pageJS = "assets/js/team.js";
 include '../../includes/header.php';
 include '../../includes/sidebar.php';
 
-// Fetch team members
 $teamResult = $conn->query("SELECT * FROM teams ORDER BY id DESC");
 ?>
 
@@ -49,6 +48,12 @@ $teamResult = $conn->query("SELECT * FROM teams ORDER BY id DESC");
 <a href="mailto:<?= htmlspecialchars($row['email']) ?>" class="btn-view">
     Message
 </a>
+
+<form method="POST" action="delete_team.php" onsubmit="return confirm('Delete this member?');" style="display:inline;">
+    <?= csrf_field() ?>
+    <input type="hidden" name="id" value="<?= (int)$row['id'] ?>">
+    <button type="submit" class="btn-outline">Delete</button>
+</form>
 </div>
             </div>
         <?php endwhile; ?>

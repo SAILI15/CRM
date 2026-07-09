@@ -1,23 +1,15 @@
 <?php
 include '../../config/db.php';
-$pageCSS = ["assets/css/main.css", "assets/css/leads.css"];
-$pageJS = "assets/js/leads.js";
+include '../../includes/auth_check.php';
+include_once '../../includes/functions.php';
 
-include '../../includes/header.php';
-include '../../includes/sidebar.php';
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') redirect_to('leads.php');
+verify_csrf();
 
-if (isset($_GET['id'])) {
-    $id = $_GET['id'];
-
+$id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+if ($id) {
     $stmt = $conn->prepare("DELETE FROM leads WHERE id = ?");
     $stmt->bind_param("i", $id);
-
-    if ($stmt->execute()) {
-        header("Location: leads.php");
-        exit();
-    } else {
-        echo "Error deleting record";
-    }
+    $stmt->execute();
 }
-?>
-<?php include '../../includes/footer.php'; ?>
+redirect_to('leads.php');

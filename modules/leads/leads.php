@@ -30,19 +30,27 @@ $result = $conn->query("SELECT * FROM leads");
 while($row = $result->fetch_assoc()) {
 ?>
 <tr>
-    <td><?php echo $row['name']; ?></td>
-    <td><?php echo $row['contact']; ?></td>
-    <td><?php echo $row['service']; ?></td>
-    <td><?php echo $row['status']; ?></td>
+    <td><?= e($row['name']) ?></td>
+    <td><?= e($row['contact']) ?></td>
+    <td><?= e($row['service']) ?></td>
+    <td><?= e($row['status']) ?></td>
 
-    <td class="action" class="badge">
-    <a href="edit_leads.php?id=<?php echo $row['id']; ?>">Edit</a>
-    <a href="delete_leads.php?id=<?php echo $row['id']; ?>">Delete</a>
+    <td class="action">
+    <a href="edit_leads.php?id=<?= (int)$row['id'] ?>">Edit</a>
+    <form method="POST" action="delete_leads.php" onsubmit="return confirm('Delete this lead?');" style="display:inline;">
+        <?= csrf_field() ?>
+        <input type="hidden" name="id" value="<?= (int)$row['id'] ?>">
+        <button type="submit" class="btn-outline">Delete</button>
+    </form>
     <br>
-    <a href="update_status.php?id=<?php echo $row['id']; ?>&status=Won">Won</a>
-    <a href="update_status.php?id=<?php echo $row['id']; ?>&status=Lost">Lost</a>
+    <form method="POST" action="update_status.php" style="display:inline;">
+        <?= csrf_field() ?>
+        <input type="hidden" name="id" value="<?= (int)$row['id'] ?>">
+        <button type="submit" name="status" value="Won" class="btn-outline">Won</button>
+        <button type="submit" name="status" value="Lost" class="btn-outline">Lost</button>
+    </form>
 </td>
-<td><?php echo $row['created_at']; ?></td>
+<td><?= e($row['created_at']) ?></td>
 </tr>
 <?php } ?>
       </table>

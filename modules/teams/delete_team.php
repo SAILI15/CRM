@@ -1,10 +1,15 @@
 <?php
 include '../../config/db.php';
+include '../../includes/auth_check.php';
+include_once '../../includes/functions.php';
 
-$id = $_GET['id'];
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') redirect_to('teams.php');
+verify_csrf();
 
-$conn->query("DELETE FROM teams WHERE id=$id");
-
-header("Location: teams.php");
-exit();
-?>
+$id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+if ($id) {
+    $stmt = $conn->prepare("DELETE FROM teams WHERE id = ?");
+    $stmt->bind_param("i", $id);
+    $stmt->execute();
+}
+redirect_to('teams.php');

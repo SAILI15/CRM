@@ -9,29 +9,30 @@ $pageCSS = [
 include '../../includes/header.php';
 include '../../includes/sidebar.php';
 
-// GET ID
-$id = $_GET['id'];
+$id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+if (!$id) redirect_to('leads.php');
 
-// FETCH DATA
 $stmt = $conn->prepare("SELECT * FROM leads WHERE id = ?");
 $stmt->bind_param("i", $id);
 $stmt->execute();
 $result = $stmt->get_result();
 $lead = $result->fetch_assoc();
+if (!$lead) redirect_to('leads.php');
 
-// UPDATE LOGIC
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $name = $_POST['name'];
-    $contact = $_POST['contact'];
-    $service = $_POST['service'];
-    $status = $_POST['status'];
+    verify_csrf();
+
+    $name = trim($_POST['name']);
+    $contact = trim($_POST['contact']);
+    $service = trim($_POST['service']);
+    $allowed = ['New','Contacted','Proposal Sent','Negotiation','Won','Lost'];
+    $status = in_array($_POST['status'] ?? '', $allowed, true) ? $_POST['status'] : $lead['status'];
 
     $stmt = $conn->prepare("UPDATE leads SET name=?, contact=?, service=?, status=? WHERE id=?");
     $stmt->bind_param("ssssi", $name, $contact, $service, $status, $id);
 
     if ($stmt->execute()) {
-        header("Location: leads.php");
-        exit();
+        redirect_to('leads.php');
     }
 }
 ?>
@@ -41,13 +42,15 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     <div class="table-box">
         <form method="POST">
-            <input type="text" name="name" value="<?php echo $lead['name']; ?>"><br><br>
-            <input type="text" name="contact" value="<?php echo $lead['contact']; ?>"><br><br>
-            <input type="text" name="service" value="<?php echo $lead['service']; ?>"><br><br>
+            <?= csrf_field() ?>
+            <input type="text" name="name" value="<?= e($lead['name']) ?>"><br><br>
+            <input type="text" name="contact" value="<?= e($lead['contact']) ?>"><br><br>
+            <input type="text" name="service" value="<?= e($lead['service']) ?>"><br><br>
 
             <select name="status">
-                <option value="New" <?php if($lead['status']=='New') echo 'selected'; ?>>New</option>
-                <option value="Proposal Sent" <?php if($lead['status']=='Proposal Sent') echo 'selected'; ?>>Proposal Sent</option>
+                <?php foreach (['New','Contacted','Proposal Sent','Negotiation','Won','Lost'] as $opt): ?>
+                    <option value="<?= e($opt) ?>" <?= $lead['status']===$opt ? 'selected' : '' ?>><?= e($opt) ?></option>
+                <?php endforeach; ?>
             </select><br><br>
 
             <button type="submit" class="btn btn-primary">Update</button>

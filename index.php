@@ -1,11 +1,4 @@
 <?php
-/* index.php — Dashboard
-   FIX 1: db.php and auth_check FIRST before any output
-   FIX 2: Badge gets status class
-   FIX 3: Chart data passed via window.dashboardData — no inline scripts
-   FIX 4: DB errors handled — no silent failures
-*/
-
 include 'config/db.php';
 include 'includes/auth_check.php';
 
@@ -16,16 +9,13 @@ $useChart = true;
 include 'includes/header.php';
 include 'includes/sidebar.php';
 
-/* ── COUNTS ── */
 $totalLeads    = $conn->query("SELECT COUNT(*) AS c FROM leads")->fetch_assoc()['c']    ?? 0;
 $totalClients  = $conn->query("SELECT COUNT(*) AS c FROM clients")->fetch_assoc()['c']  ?? 0;
 $totalProjects = $conn->query("SELECT COUNT(*) AS c FROM projects")->fetch_assoc()['c'] ?? 0;
 $totalRevenue  = $conn->query("SELECT IFNULL(SUM(total),0) AS c FROM invoices WHERE status='Paid'")->fetch_assoc()['c'] ?? 0;
 
-/* ── RECENT LEADS ── */
 $recentLeads = $conn->query("SELECT * FROM leads ORDER BY id DESC LIMIT 5");
 
-/* ── LEADS CHART DATA ── */
 $months    = [];
 $leadsData = [];
 $chartQ    = $conn->query("SELECT MONTH(created_at) AS m, COUNT(*) AS c FROM leads GROUP BY MONTH(created_at) ORDER BY m");
@@ -36,7 +26,6 @@ if ($chartQ) {
     }
 }
 
-/* ── REVENUE CHART DATA ── */
 $revMonths = [];
 $revData   = [];
 $revQ      = $conn->query("SELECT MONTH(created_at) AS m, SUM(total) AS c FROM invoices GROUP BY MONTH(created_at) ORDER BY m");
@@ -47,10 +36,7 @@ if ($revQ) {
     }
 }
 
-/* ── UPCOMING DEADLINES ── */
 $deadlines = $conn->query("SELECT name, client_name, deadline FROM projects WHERE deadline >= CURDATE() ORDER BY deadline ASC LIMIT 5");
-
-/* ── NOTIFICATIONS ── */
 $notifications = $conn->query("SELECT * FROM notifications ORDER BY id DESC LIMIT 5");
 ?>
 
@@ -60,7 +46,6 @@ $notifications = $conn->query("SELECT * FROM notifications ORDER BY id DESC LIMI
         <h1>Dashboard</h1>
     </div>
 
-    <!-- SUMMARY CARDS -->
     <div class="cards">
         <div class="card">
             <p>Total Leads</p>
@@ -80,7 +65,6 @@ $notifications = $conn->query("SELECT * FROM notifications ORDER BY id DESC LIMI
         </div>
     </div>
 
-    <!-- CHARTS + QUICK ACTIONS -->
     <div class="dashboard-grid">
 
         <div class="box">
@@ -97,7 +81,7 @@ $notifications = $conn->query("SELECT * FROM notifications ORDER BY id DESC LIMI
             <h3>Quick Actions</h3>
             <div class="actions">
                 <a href="modules/leads/add_leads.php"    class="btn">+ Add Lead</a>
-                <a href="modules/clients/clients.php"    class="btn">+ Add Client</a>
+                <a href="modules/clients/add_clients.php" class="btn">+ Add Client</a>
                 <a href="modules/invoices/add_invoices.php" class="btn">+ Create Invoice</a>
                 <a href="modules/projects/add_projects.php" class="btn">+ Add Project</a>
                 <a href="modules/teams/add_team.php"     class="btn">+ Add Team Member</a>
@@ -106,10 +90,8 @@ $notifications = $conn->query("SELECT * FROM notifications ORDER BY id DESC LIMI
 
     </div>
 
-    <!-- LOWER GRID -->
     <div class="dashboard-grid">
 
-        <!-- Recent Leads -->
         <div class="box">
             <h3>Recent Leads</h3>
             <table class="leads-table">
@@ -129,7 +111,6 @@ $notifications = $conn->query("SELECT * FROM notifications ORDER BY id DESC LIMI
                         <td><?= htmlspecialchars($row['service']) ?></td>
                         <td>₹<?= number_format($row['budget'] ?? 0) ?></td>
                         <td>
-                            <!-- FIX: status class added so badge gets correct color -->
                             <span class="badge <?= htmlspecialchars($row['status']) ?>">
                                 <?= htmlspecialchars($row['status']) ?>
                             </span>
@@ -143,7 +124,6 @@ $notifications = $conn->query("SELECT * FROM notifications ORDER BY id DESC LIMI
             </table>
         </div>
 
-        <!-- Upcoming Deadlines -->
         <div class="box">
             <h3>Upcoming Deadlines</h3>
             <?php if ($deadlines && $deadlines->num_rows > 0): ?>
@@ -160,7 +140,6 @@ $notifications = $conn->query("SELECT * FROM notifications ORDER BY id DESC LIMI
             <?php endif; ?>
         </div>
 
-        <!-- Notifications -->
         <div class="box">
             <h3>Notifications</h3>
             <?php if ($notifications && $notifications->num_rows > 0): ?>
@@ -179,7 +158,6 @@ $notifications = $conn->query("SELECT * FROM notifications ORDER BY id DESC LIMI
 
 </main>
 
-<!-- FIX: Chart data passed cleanly to JS — no inline Chart.js code here -->
 <script>
 window.dashboardData = {
     months:    <?= json_encode($months) ?>,
