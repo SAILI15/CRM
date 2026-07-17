@@ -1,0 +1,9 @@
+.badge.priority-high { background:#fee2e2; color:#991b1b; padding:4px 8px; border-radius:6px; font-size:12px; }
+.badge.priority-medium { background:#fef3c7; color:#92400e; padding:4px 8px; border-radius:6px; font-size:12px; }
+.badge.priority-low { background:#e0e7ff; color:#3730a3; padding:4px 8px; border-radius:6px; font-size:12px; }
+.badge.status-pending { background:#f1f5f9; color:#334155; padding:4px 8px; border-radius:6px; font-size:12px; }
+.badge.status-in_progress { background:#dbeafe; color:#1d4ed8; padding:4px 8px; border-radius:6px; font-size:12px; }
+.badge.status-completed { background:#dcfce7; color:#166534; padding:4px 8px; border-radius:6px; font-size:12px; }
+.badge.overdue { background:#dc2626; color:#fff; padding:3px 8px; border-radius:6px; font-size:11px; margin-left:6px; }
+.badge.due-today { background:#f59e0b; color:#fff; padding:3px 8px; border-radius:6px; font-size:11px; margin-left:6px; }
+.badge.due-soon { background:#fbbf24; color:#78350f; padding:3px 8px; border-radius:6px; font-size:11px; margin-left:6px; }
